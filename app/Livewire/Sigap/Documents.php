@@ -79,11 +79,11 @@ class Documents extends Component
     private function resetInputFields()
     {
         $this->title = '';
-        $this->description = '';
+        $this->description = null;
         $this->document_category_id = '';
-        $this->document_date = '';
+        $this->document_date = null;
         $this->file = null;
-        $this->documentId = '';
+        $this->documentId = null;
     }
 
     public function store()
@@ -92,9 +92,9 @@ class Documents extends Component
 
         $data = [
             'title' => $this->title,
-            'description' => $this->description,
+            'description' => ($this->description !== '' && $this->description !== null) ? $this->description : null,
             'document_category_id' => $this->document_category_id,
-            'document_date' => $this->document_date,
+            'document_date' => $this->document_date ?: null,
         ];
 
         // Assign uploader on create
@@ -119,7 +119,11 @@ class Documents extends Component
             }
         }
 
-        Document::updateOrCreate(['id' => $this->documentId], $data);
+        if ($this->documentId) {
+            Document::findOrFail($this->documentId)->update($data);
+        } else {
+            Document::create($data);
+        }
 
         $this->dispatch('swal', [
             'title' => 'Sukses!',
