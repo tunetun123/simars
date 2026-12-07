@@ -58,8 +58,8 @@ class Categories extends Component
     private function resetInputFields()
     {
         $this->name = '';
-        $this->description = '';
-        $this->categoryId = '';
+        $this->description = null;
+        $this->categoryId = null;
     }
 
     public function store()
@@ -68,14 +68,15 @@ class Categories extends Component
 
         $data = [
             'name' => $this->name,
-            'description' => $this->description,
+            'description' => ($this->description !== '' && $this->description !== null) ? $this->description : null,
         ];
 
-        if (!$this->categoryId) {
+        if ($this->categoryId) {
+            DocumentCategory::findOrFail($this->categoryId)->update($data);
+        } else {
             $data['created_by'] = \Illuminate\Support\Facades\Auth::id() ?? 1;
+            DocumentCategory::create($data);
         }
-
-        DocumentCategory::updateOrCreate(['id' => $this->categoryId], $data);
 
         $this->dispatch('swal', [
             'title' => 'Sukses!',
